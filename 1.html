@@ -185,9 +185,34 @@ td {
 }
 
 .qtd {
-  width: 78px;
+  width: 112px;
   font-weight: bold;
   font-size: 10px;
+  padding: 0 4px;
+}
+
+.qtd-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.qtd-input {
+  width: 52px;
+  height: 26px;
+  border: 1px solid #000;
+  border-radius: 3px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: bold;
+  background: #ffffff;
+}
+
+.qtd-zerar {
+  padding: 3px 6px;
+  font-size: 10px;
+  border-radius: 3px;
 }
 
 .aviso {
@@ -268,8 +293,13 @@ button.gravando {
 @media print {
   .painel-voz,
   .botoes,
-  .back-link {
+  .back-link,
+  .qtd-zerar {
     display: none !important;
+  }
+  .qtd-input {
+    border: none;
+    width: auto;
   }
   .folha {
     padding: 0;
@@ -306,10 +336,10 @@ button.gravando {
       <span class="voz-status" id="statusVoz">Microfone pronto</span>
     </div>
     <div class="voz-linha">
-      <input type="text" id="entradaVoz" class="voz-texto" placeholder="Ex.: vendedor Gilberto código 292 mês dezembro cidade Itanhangá">
+      <input type="text" id="entradaVoz" class="voz-texto" placeholder="Ex.: vendedor Gilberto Moreira código 292 mês dezembro cidade Itanhangá">
     </div>
     <div class="voz-dica">
-      Exemplos: <b>1,38 vibro 79087</b> · <b>1,38 sem vibro 74900</b> · <b>imperial 1,38 55120</b> · <b>super king vibro 74900</b> · <b>baú 1,38 bege</b> · <b>40 travesseiros</b>
+      Exemplos: <b>1,38 vibro 79087</b> · <b>1,38 sem vibro 74900</b> · <b>imperial 1,38 55120</b> · <b>super king vibro 74900</b> · <b>baú 1,38 bege</b> · <b>45 travesseiros</b>
     </div>
     <div class="escolha-especial" id="boxEscolhaEspecial">
       <span>Especial sem tamanho definido. Escolha:</span>
@@ -384,9 +414,8 @@ const LINHAS = [
 ];
 
 const COLS = 12;
-const STORAGE_KEY = "sr_colchoes_estoque_v2";
+const STORAGE_KEY = "sr_colchoes_estoque_v3";
 let comandoPendenteEspecial = null;
-let totalTravesseiros = 0;
 let ultimoComando = { texto: "", hora: 0 };
 let recognition = null;
 let gravando = false;
@@ -405,8 +434,13 @@ function construirTabela() {
     if (linha.isTravesseiro) {
       const tdQtd = document.createElement("td");
       tdQtd.className = "qtd";
-      tdQtd.id = "qtd_travesseiro";
-      tdQtd.textContent = "QTD: 0";
+      tdQtd.innerHTML = `
+        <div class="qtd-wrap">
+          <span>QTD</span>
+          <input type="number" min="0" id="qtd_travesseiro_input" class="qtd-input" value="0">
+          <button type="button" class="secundario qtd-zerar" onclick="zerarTravesseiros()">X</button>
+        </div>
+      `;
       tr.appendChild(tdQtd);
     }
 
@@ -418,38 +452,29 @@ function construirTabela() {
       inp.className = "codigo-input";
       inp.maxLength = linha.maxLen;
       inp.dataset.linha = linha.key;
-      inp.addEventListener("input", () => {
-        if (linha.isTravesseiro) recalcularTravesseiroDeInputs();
-        salvarEstado();
-      });
+      inp.addEventListener("input", salvarEstado);
       td.appendChild(inp);
       tr.appendChild(td);
     }
     tbody.appendChild(tr);
   });
+
+  const qtdInp = document.getElementById("qtd_travesseiro_input");
+  if (qtdInp) {
+    qtdInp.addEventListener("input", salvarEstado);
+  }
 }
 
-function recalcularTravesseiroDeInputs() {
-  const inputs = [...document.querySelectorAll('input[data-linha="travesseiro"]')];
-  totalTravesseiros = inputs.reduce((acc, inp) => {
-    const n = parseInt(String(inp.value).replace(/\D/g, ""), 10);
-    return acc + (Number.isFinite(n) ? n : 0);
-  }, 0);
-  atualizarLabelTravesseiro();
-}
-
-function atualizarLabelTravesseiro() {
-  const el = document.getElementById("qtd_travesseiro");
-  if (el) el.textContent = "QTD: " + totalTravesseiros;
-}
-
-function adicionarTravesseiros(qtd) {
-  const valor = parseInt(qtd, 10);
-  if (!Number.isFinite(valor) || valor <= 0) return false;
-  totalTravesseiros += valor;
-  atualizarLabelTravesseiro();
+function definirTravesseiros(qtd) {
+  const valor = Math.max(0, parseInt(qtd, 10) || 0);
+  const el = document.getElementById("qtd_travesseiro_input");
+  if (el) el.value = String(valor);
   salvarEstado();
-  return true;
+}
+
+function zerarTravesseiros() {
+  definirTravesseiros(0);
+  setStatus("Quantidade de travesseiros zerada");
 }
 
 function inserirNaLinha(linhaKey, valor) {
@@ -493,13 +518,13 @@ function aplicarCabecalhoMultiplo(raw) {
 
   let achou = false;
   const extrair = (padrao) => {
-    const m = raw.match(padrao);
+    const m = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(padrao);
     return m ? m[1].trim() : null;
   };
 
   const vend = extrair(/(?:vendedor|nome do vendedor|nome)\s+(.+?)(?=\s+(?:codigo do vendedor|codigo|cod|mes|cidade|municipio)\b|\s*\||$)/i);
   const cod  = extrair(/(?:codigo do vendedor|codigo|cod)\s+(?:numero\s+)?([a-z0-9-]+?)(?=\s+(?:vendedor|nome|mes|cidade|municipio)\b|\s*\||$)/i);
-  const mes  = extrair(/(?:mes)(?:\s+de)?\s+([a-zç0-9/]+?)(?=\s+(?:vendedor|nome|codigo|cod|cidade|municipio)\b|\s*\||$)/i);
+  const mes  = extrair(/(?:mes)(?:\s+de)?\s+([a-z0-9/]+?)(?=\s+(?:vendedor|nome|codigo|cod|cidade|municipio)\b|\s*\||$)/i);
   const cid  = extrair(/(?:cidade|municipio)\s+(.+?)(?=\s+(?:vendedor|nome|codigo|cod|mes)\b|\s*\||$)/i);
 
   if (vend) { document.getElementById("vendedor").value = vend; achou = true; }
@@ -546,7 +571,7 @@ function extrairDescricaoMovel(norm) {
   const codigo = extrairCodigoColchao(norm);
   if (codigo) return codigo;
   return norm
-    .replace(/\b(bau|box|cabeceira|travesseiro|especial|americano|imperial|com vibro|sem vibro|vibro|138|158|193|088|078)\b/g, " ")
+    .replace(/\b(cor|bau|box|cabeceira|travesseiro|especial|americano|imperial|com vibro|sem vibro|vibro|138|158|193|088|078)\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -556,11 +581,12 @@ function interpretarComando(textoOriginal, ignorarDuplicata = false) {
   if (!raw) return;
 
   const agora = Date.now();
-  if (!ignorarDuplicata && raw.toLowerCase() === ultimoComando.texto && (agora - ultimoComando.hora) < 2500) {
+  const chave = raw.toLowerCase();
+  if (!ignorarDuplicata && chave === ultimoComando.texto && (agora - ultimoComando.hora) < 2500) {
     setStatus("Comando duplicado ignorado");
     return;
   }
-  ultimoComando = { texto: raw.toLowerCase(), hora: agora };
+  ultimoComando = { texto: chave, hora: agora };
 
   const partes = raw.split("|").map(p => p.trim()).filter(Boolean);
   if (partes.length > 1) {
@@ -572,13 +598,12 @@ function interpretarComando(textoOriginal, ignorarDuplicata = false) {
 
   const norm = normalizarTexto(raw);
 
-  // Travesseiro: soma apenas no QTD, sem duplicar quadrados
+  // Travesseiro: define diretamente (não dobra sozinho)
   if (norm.includes("travesseiro")) {
     const mQtd = norm.match(/\d+/);
-    const qtd = mQtd ? parseInt(mQtd[0], 10) : 1;
-    if (adicionarTravesseiros(qtd)) {
-      setStatus(`Travesseiros somados: +${qtd} (Total: ${totalTravesseiros})`);
-    }
+    const qtd = mQtd ? parseInt(mQtd[0], 10) : 0;
+    definirTravesseiros(qtd);
+    setStatus(`Travesseiros definidos: ${qtd}`);
     return;
   }
 
@@ -600,6 +625,13 @@ function interpretarComando(textoOriginal, ignorarDuplicata = false) {
     if (inserirNaLinha(key, desc)) {
       setStatus(`Preenchido "${desc}" em ${key}`);
     }
+    return;
+  }
+
+  // Números curtos de 3 dígitos soltos (ex.: 293, 304, 426, 421) -> Box 1,38
+  if (/^\d{3}$/.test(norm)) {
+    inserirNaLinha("box_138", norm);
+    setStatus(`Inserido "${norm}" em box_138`);
     return;
   }
 
@@ -713,12 +745,13 @@ function setStatus(msg) {
 }
 
 function salvarEstado() {
+  const qtdEl = document.getElementById("qtd_travesseiro_input");
   const dados = {
     vendedor: document.getElementById("vendedor").value,
     codigo_vendedor: document.getElementById("codigo_vendedor").value,
     mes: document.getElementById("mes").value,
     cidade: document.getElementById("cidade").value,
-    totalTravesseiros,
+    qtdTravesseiros: qtdEl ? qtdEl.value : "0",
     itens: [...document.querySelectorAll(".codigo-input")].map(i => i.value)
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
@@ -733,23 +766,19 @@ function carregarEstado() {
     document.getElementById("codigo_vendedor").value = dados.codigo_vendedor || "";
     document.getElementById("mes").value = dados.mes || "";
     document.getElementById("cidade").value = dados.cidade || "";
+    const qtdEl = document.getElementById("qtd_travesseiro_input");
+    if (qtdEl) qtdEl.value = dados.qtdTravesseiros ?? "0";
     const inputs = [...document.querySelectorAll(".codigo-input")];
     (dados.itens || []).forEach((v, idx) => {
       if (inputs[idx]) inputs[idx].value = v;
     });
-    if (typeof dados.totalTravesseiros === "number") {
-      totalTravesseiros = dados.totalTravesseiros;
-      atualizarLabelTravesseiro();
-    } else {
-      recalcularTravesseiroDeInputs();
-    }
   } catch (_) {}
 }
 
 function limparFormulario() {
-  document.querySelectorAll("input").forEach(c => c.value = "");
-  totalTravesseiros = 0;
-  atualizarLabelTravesseiro();
+  document.querySelectorAll("input").forEach(c => {
+    c.value = c.id === "qtd_travesseiro_input" ? "0" : "";
+  });
   localStorage.removeItem(STORAGE_KEY);
   cancelarEspecial();
   setStatus("Formulário limpo");

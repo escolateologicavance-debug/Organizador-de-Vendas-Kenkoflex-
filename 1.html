@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Relação do Estoque - S.R Colchões</title>
 
 <style>
@@ -161,7 +160,7 @@ td {
 }
 
 .produto {
-  width: 175px;
+  width: 185px;
   font-weight: bold;
   font-size: 9.5px;
   line-height: 1.15;
@@ -186,7 +185,7 @@ td {
 }
 
 .qtd {
-  width: 64px;
+  width: 78px;
   font-weight: bold;
   font-size: 10px;
 }
@@ -307,10 +306,10 @@ button.gravando {
       <span class="voz-status" id="statusVoz">Microfone pronto</span>
     </div>
     <div class="voz-linha">
-      <input type="text" id="entradaVoz" class="voz-texto" placeholder="Ex.: vendedor Gilberto | código 292 | mês dezembro | cidade Itanhangá | 1,38 vibro 79087">
+      <input type="text" id="entradaVoz" class="voz-texto" placeholder="Ex.: vendedor Gilberto código 292 mês dezembro cidade Itanhangá">
     </div>
     <div class="voz-dica">
-      Exemplos: <b>1,38 vibro 79087</b> · <b>1,38 sem vibro 74900</b> · <b>imperial 1,38 55120</b> · <b>especial 1,93 vibro 74900</b> · <b>baú 1,38 bege</b> · <b>box 1,58</b> · <b>cabeceira 1,93</b> · <b>travesseiro 4</b>
+      Exemplos: <b>1,38 vibro 79087</b> · <b>1,38 sem vibro 74900</b> · <b>imperial 1,38 55120</b> · <b>super king vibro 74900</b> · <b>baú 1,38 bege</b> · <b>40 travesseiros</b>
     </div>
     <div class="escolha-especial" id="boxEscolhaEspecial">
       <span>Especial sem tamanho definido. Escolha:</span>
@@ -343,25 +342,25 @@ button.gravando {
 
 <script>
 const LINHAS = [
-  { key: "078_am_sem", label: "Solteiro 0,78 - Americano s/ Vibro", maxLen: 5 },
-  { key: "078_am_vib", label: "Solteiro 0,78 - Americano c/ Vibro", maxLen: 5 },
-  { key: "078_imp",    label: "Solteiro 0,78 - Imperial", maxLen: 5 },
+  { key: "078_am_sem", label: "Solteiro 0,78 - Americano s/ Vibro", maxLen: 6 },
+  { key: "078_am_vib", label: "Solteiro 0,78 - Americano c/ Vibro", maxLen: 6 },
+  { key: "078_imp",    label: "Solteiro 0,78 - Imperial", maxLen: 6 },
 
-  { key: "088_am_sem", label: "Solteiro 0,88 - Americano s/ Vibro", maxLen: 5 },
-  { key: "088_am_vib", label: "Solteiro 0,88 - Americano c/ Vibro", maxLen: 5 },
-  { key: "088_imp",    label: "Solteiro 0,88 - Imperial", maxLen: 5 },
+  { key: "088_am_sem", label: "Solteiro 0,88 - Americano s/ Vibro", maxLen: 6 },
+  { key: "088_am_vib", label: "Solteiro 0,88 - Americano c/ Vibro", maxLen: 6 },
+  { key: "088_imp",    label: "Solteiro 0,88 - Imperial", maxLen: 6 },
 
-  { key: "138_am_sem", label: "Casal 1,38 - Americano s/ Vibro", maxLen: 5 },
-  { key: "138_am_vib", label: "Casal 1,38 - Americano c/ Vibro", maxLen: 5 },
-  { key: "138_imp",    label: "Casal 1,38 - Imperial", maxLen: 5 },
+  { key: "138_am_sem", label: "Casal 1,38 - Americano s/ Vibro", maxLen: 6 },
+  { key: "138_am_vib", label: "Casal 1,38 - Americano c/ Vibro", maxLen: 6 },
+  { key: "138_imp",    label: "Casal 1,38 - Imperial", maxLen: 6 },
 
-  { key: "158_am_sem", label: "Especial Queen 1,58 - Americano s/ Vibro", maxLen: 5 },
-  { key: "158_am_vib", label: "Especial Queen 1,58 - Americano c/ Vibro", maxLen: 5 },
-  { key: "158_imp",    label: "Especial Queen 1,58 - Imperial", maxLen: 5 },
+  { key: "158_am_sem", label: "Especial Queen 1,58 - Americano s/ Vibro", maxLen: 6 },
+  { key: "158_am_vib", label: "Especial Queen 1,58 - Americano c/ Vibro", maxLen: 6 },
+  { key: "158_imp",    label: "Especial Queen 1,58 - Imperial", maxLen: 6 },
 
-  { key: "193_am_sem", label: "Especial Super King 1,93 - Americano s/ Vibro", maxLen: 5 },
-  { key: "193_am_vib", label: "Especial Super King 1,93 - Americano c/ Vibro", maxLen: 5 },
-  { key: "193_imp",    label: "Especial Super King 1,93 - Imperial", maxLen: 5 },
+  { key: "193_am_sem", label: "Especial Super King 1,93 - Americano s/ Vibro", maxLen: 6 },
+  { key: "193_am_vib", label: "Especial Super King 1,93 - Americano c/ Vibro", maxLen: 6 },
+  { key: "193_imp",    label: "Especial Super King 1,93 - Imperial", maxLen: 6 },
 
   { key: "box_078",    label: "Box - 0,78", maxLen: 16 },
   { key: "box_088",    label: "Box - 0,88", maxLen: 16 },
@@ -385,8 +384,10 @@ const LINHAS = [
 ];
 
 const COLS = 12;
-const STORAGE_KEY = "sr_colchoes_estoque_v1";
+const STORAGE_KEY = "sr_colchoes_estoque_v2";
 let comandoPendenteEspecial = null;
+let totalTravesseiros = 0;
+let ultimoComando = { texto: "", hora: 0 };
 let recognition = null;
 let gravando = false;
 
@@ -418,7 +419,7 @@ function construirTabela() {
       inp.maxLength = linha.maxLen;
       inp.dataset.linha = linha.key;
       inp.addEventListener("input", () => {
-        if (linha.isTravesseiro) atualizarQtdTravesseiro();
+        if (linha.isTravesseiro) recalcularTravesseiroDeInputs();
         salvarEstado();
       });
       td.appendChild(inp);
@@ -428,14 +429,27 @@ function construirTabela() {
   });
 }
 
-function atualizarQtdTravesseiro() {
+function recalcularTravesseiroDeInputs() {
   const inputs = [...document.querySelectorAll('input[data-linha="travesseiro"]')];
-  const soma = inputs.reduce((acc, inp) => {
-    const n = parseFloat(String(inp.value).replace(",", "."));
-    return acc + (Number.isFinite(n) && n > 0 ? n : (inp.value.trim() ? 1 : 0));
+  totalTravesseiros = inputs.reduce((acc, inp) => {
+    const n = parseInt(String(inp.value).replace(/\D/g, ""), 10);
+    return acc + (Number.isFinite(n) ? n : 0);
   }, 0);
+  atualizarLabelTravesseiro();
+}
+
+function atualizarLabelTravesseiro() {
   const el = document.getElementById("qtd_travesseiro");
-  if (el) el.textContent = "QTD: " + soma;
+  if (el) el.textContent = "QTD: " + totalTravesseiros;
+}
+
+function adicionarTravesseiros(qtd) {
+  const valor = parseInt(qtd, 10);
+  if (!Number.isFinite(valor) || valor <= 0) return false;
+  totalTravesseiros += valor;
+  atualizarLabelTravesseiro();
+  salvarEstado();
+  return true;
 }
 
 function inserirNaLinha(linhaKey, valor) {
@@ -446,8 +460,7 @@ function inserirNaLinha(linhaKey, valor) {
     setStatus("Linha cheia para " + linhaKey);
     return false;
   }
-  livre.value = valor.slice(0, livre.maxLength);
-  if (linhaKey === "travesseiro") atualizarQtdTravesseiro();
+  livre.value = String(valor).slice(0, livre.maxLength);
   salvarEstado();
   return true;
 }
@@ -466,114 +479,161 @@ function normalizarTexto(txt) {
     .trim();
 }
 
+function aplicarCabecalhoMultiplo(raw) {
+  const norm = raw
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!/\b(vendedor|nome do vendedor|nome|codigo do vendedor|codigo|cod|mes|cidade|municipio)\b/.test(norm)) {
+    return false;
+  }
+
+  let achou = false;
+  const extrair = (padrao) => {
+    const m = raw.match(padrao);
+    return m ? m[1].trim() : null;
+  };
+
+  const vend = extrair(/(?:vendedor|nome do vendedor|nome)\s+(.+?)(?=\s+(?:codigo do vendedor|codigo|cod|mes|cidade|municipio)\b|\s*\||$)/i);
+  const cod  = extrair(/(?:codigo do vendedor|codigo|cod)\s+(?:numero\s+)?([a-z0-9-]+?)(?=\s+(?:vendedor|nome|mes|cidade|municipio)\b|\s*\||$)/i);
+  const mes  = extrair(/(?:mes)(?:\s+de)?\s+([a-zç0-9/]+?)(?=\s+(?:vendedor|nome|codigo|cod|cidade|municipio)\b|\s*\||$)/i);
+  const cid  = extrair(/(?:cidade|municipio)\s+(.+?)(?=\s+(?:vendedor|nome|codigo|cod|mes)\b|\s*\||$)/i);
+
+  if (vend) { document.getElementById("vendedor").value = vend; achou = true; }
+  if (cod)  { document.getElementById("codigo_vendedor").value = cod; achou = true; }
+  if (mes)  { document.getElementById("mes").value = mes; achou = true; }
+  if (cid)  { document.getElementById("cidade").value = cid; achou = true; }
+
+  if (achou) {
+    salvarEstado();
+    setStatus("Cabeçalho atualizado");
+  }
+  return achou;
+}
+
 function detectarTamanho(norm) {
-  if (norm.includes("193")) return "193";
-  if (norm.includes("158")) return "158";
-  if (norm.includes("138")) return "138";
-  if (norm.includes("088")) return "088";
-  if (norm.includes("078")) return "078";
+  if (/\b193\b/.test(norm)) return "193";
+  if (/\b158\b/.test(norm)) return "158";
+  if (/\b138\b/.test(norm)) return "138";
+  if (/\b088\b/.test(norm)) return "088";
+  if (/\b078\b/.test(norm)) return "078";
   return null;
 }
 
-function extrairValor(raw, norm) {
-  const nums = raw.replace(/\./g, "").match(/\d{3,6}/g);
-  if (nums && nums.length) {
-    const ultimo = nums[nums.length - 1];
-    if (!["138", "158", "193", "088", "078"].includes(ultimo) || nums.length > 1) {
-      return ultimo;
+function extrairCodigoColchao(norm) {
+  const semMedidas = norm.replace(/\b(138|158|193|088|078)\b/g, " ");
+  const grupos = [...semMedidas.matchAll(/\d[\d.\s]*/g)]
+    .map(m => m[0].replace(/\D/g, ""))
+    .filter(d => d.length >= 2);
+
+  if (!grupos.length) return "";
+
+  let acumulado = grupos[0];
+  for (let i = 1; i < grupos.length; i++) {
+    if (grupos[i].length === 3 && acumulado.length <= 4) {
+      acumulado += grupos[i];
+    } else {
+      acumulado = grupos[i];
     }
   }
-  const limpo = norm
-    .replace(/\b(bau|box|cabeceira|travesseiro|especial|americano|imperial|com vibro|sem vibro|vibro|138|158|193|088|078)\b/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  return limpo || "";
+  return acumulado.length >= 3 ? acumulado : "";
 }
 
-function interpretarComando(textoOriginal) {
+function extrairDescricaoMovel(norm) {
+  const codigo = extrairCodigoColchao(norm);
+  if (codigo) return codigo;
+  return norm
+    .replace(/\b(bau|box|cabeceira|travesseiro|especial|americano|imperial|com vibro|sem vibro|vibro|138|158|193|088|078)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function interpretarComando(textoOriginal, ignorarDuplicata = false) {
   const raw = textoOriginal.trim();
   if (!raw) return;
 
+  const agora = Date.now();
+  if (!ignorarDuplicata && raw.toLowerCase() === ultimoComando.texto && (agora - ultimoComando.hora) < 2500) {
+    setStatus("Comando duplicado ignorado");
+    return;
+  }
+  ultimoComando = { texto: raw.toLowerCase(), hora: agora };
+
+  const partes = raw.split("|").map(p => p.trim()).filter(Boolean);
+  if (partes.length > 1) {
+    partes.forEach(p => interpretarComando(p, true));
+    return;
+  }
+
+  if (aplicarCabecalhoMultiplo(raw)) return;
+
   const norm = normalizarTexto(raw);
 
-  // Cabeçalho
-  const mVend = raw.match(/(?:vendedor|nome do vendedor|nome)\s+([^|]+)/i);
-  if (mVend) {
-    document.getElementById("vendedor").value = mVend[1].trim();
-    salvarEstado();
-    setStatus("Vendedor atualizado");
-    return;
-  }
-  const mCod = raw.match(/(?:codigo do vendedor|codigo|cod)\s+([a-z0-9-]+)/i);
-  if (mCod) {
-    document.getElementById("codigo_vendedor").value = mCod[1].trim();
-    salvarEstado();
-    setStatus("Código do vendedor atualizado");
-    return;
-  }
-  const mMes = raw.match(/(?:mes)\s+([a-zç0-9/]+)/i);
-  if (mMes) {
-    document.getElementById("mes").value = mMes[1].trim();
-    salvarEstado();
-    setStatus("Mês atualizado");
-    return;
-  }
-  const mCid = raw.match(/(?:cidade|municipio)\s+([^|]+)/i);
-  if (mCid) {
-    document.getElementById("cidade").value = mCid[1].trim();
-    salvarEstado();
-    setStatus("Cidade atualizada");
-    return;
-  }
-
-  // Travesseiro
+  // Travesseiro: soma apenas no QTD, sem duplicar quadrados
   if (norm.includes("travesseiro")) {
-    const qtd = (raw.match(/\d+/) || ["1"])[0];
-    inserirNaLinha("travesseiro", qtd);
-    setStatus("Travesseiro: " + qtd);
+    const mQtd = norm.match(/\d+/);
+    const qtd = mQtd ? parseInt(mQtd[0], 10) : 1;
+    if (adicionarTravesseiros(qtd)) {
+      setStatus(`Travesseiros somados: +${qtd} (Total: ${totalTravesseiros})`);
+    }
     return;
   }
 
   let tam = detectarTamanho(norm);
   const temEspecial = norm.includes("especial");
-  const valor = extrairValor(raw, norm);
 
   // Box / Baú / Cabeceira
   const familiaMovel = norm.includes("bau") ? "bau" : norm.includes("box") ? "box" : norm.includes("cabeceira") ? "cab" : null;
   if (familiaMovel) {
+    const desc = extrairDescricaoMovel(norm) || "OK";
     if (!tam && temEspecial) {
-      comandoPendenteEspecial = { tipo: familiaMovel, valor: valor || "OK" };
+      comandoPendenteEspecial = { tipo: familiaMovel, valor: desc };
       document.getElementById("boxEscolhaEspecial").classList.add("ativo");
       setStatus("Escolha 1,58 ou 1,93 para " + familiaMovel.toUpperCase());
       return;
     }
     tam = tam || "138";
     const key = `${familiaMovel}_${tam}`;
-    inserirNaLinha(key, valor || "OK");
-    setStatus(`Preenchido em ${key}`);
+    if (inserirNaLinha(key, desc)) {
+      setStatus(`Preenchido "${desc}" em ${key}`);
+    }
     return;
   }
 
-  // Colchão
+  // Colchão: exige código numérico válido para não preencher linha errada
+  const codigo = extrairCodigoColchao(norm);
+  if (!codigo) {
+    setStatus("Faltou o número do colchão. Nada foi gravado.");
+    return;
+  }
+
+  let sufixo = null;
+  if (norm.includes("imperial")) sufixo = "imp";
+  else if (/\bsem\s+vibro\b|\bsem\s+vibracao\b/.test(norm)) sufixo = "am_sem";
+  else if (/\b(com\s+)?vibro\b|\bvibracao\b/.test(norm)) sufixo = "am_vib";
+  else if (norm.includes("americano")) sufixo = "am_sem";
+
+  if (!sufixo) {
+    setStatus("Informe se é com vibro, sem vibro ou imperial.");
+    return;
+  }
+
   if (!tam && temEspecial) {
-    const vib = norm.includes("sem vibro") ? "am_sem" : norm.includes("imperial") ? "imp" : "am_vib";
-    comandoPendenteEspecial = { tipo: "colchao", vib, valor };
+    comandoPendenteEspecial = { tipo: "colchao", sufixo, valor: codigo };
     document.getElementById("boxEscolhaEspecial").classList.add("ativo");
     setStatus("Escolha 1,58 ou 1,93 para Especial");
     return;
   }
 
   tam = tam || "138";
-  let sufixo = "am_sem";
-  if (norm.includes("imperial")) sufixo = "imp";
-  else if (norm.includes("sem vibro")) sufixo = "am_sem";
-  else if (norm.includes("vibro")) sufixo = "am_vib";
-
   const key = `${tam}_${sufixo}`;
-  if (inserirNaLinha(key, valor)) {
-    setStatus(`Inserido "${valor}" em ${key}`);
-  } else {
-    setStatus("Não foi possível identificar o número/valor");
+  if (inserirNaLinha(key, codigo)) {
+    document.getElementById("boxEscolhaEspecial").classList.remove("ativo");
+    comandoPendenteEspecial = null;
+    setStatus(`Inserido "${codigo}" em ${key}`);
   }
 }
 
@@ -584,7 +644,7 @@ function resolverEspecial(tam) {
   comandoPendenteEspecial = null;
 
   if (p.tipo === "colchao") {
-    inserirNaLinha(`${tam}_${p.vib}`, p.valor);
+    inserirNaLinha(`${tam}_${p.sufixo}`, p.valor);
     setStatus(`Especial ${tam} preenchido`);
   } else {
     inserirNaLinha(`${p.tipo}_${tam}`, p.valor);
@@ -600,7 +660,7 @@ function cancelarEspecial() {
 
 function processarComandoManual() {
   const txt = document.getElementById("entradaVoz").value;
-  interpretarComando(txt);
+  interpretarComando(txt, true);
 }
 
 function alternarVoz() {
@@ -632,7 +692,7 @@ function alternarVoz() {
   recognition.onresult = (event) => {
     const transcricao = event.results[0][0].transcript;
     document.getElementById("entradaVoz").value = transcricao;
-    interpretarComando(transcricao);
+    interpretarComando(transcricao, false);
   };
 
   recognition.onerror = (event) => {
@@ -658,6 +718,7 @@ function salvarEstado() {
     codigo_vendedor: document.getElementById("codigo_vendedor").value,
     mes: document.getElementById("mes").value,
     cidade: document.getElementById("cidade").value,
+    totalTravesseiros,
     itens: [...document.querySelectorAll(".codigo-input")].map(i => i.value)
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
@@ -676,15 +737,21 @@ function carregarEstado() {
     (dados.itens || []).forEach((v, idx) => {
       if (inputs[idx]) inputs[idx].value = v;
     });
-    atualizarQtdTravesseiro();
+    if (typeof dados.totalTravesseiros === "number") {
+      totalTravesseiros = dados.totalTravesseiros;
+      atualizarLabelTravesseiro();
+    } else {
+      recalcularTravesseiroDeInputs();
+    }
   } catch (_) {}
 }
 
 function limparFormulario() {
   document.querySelectorAll("input").forEach(c => c.value = "");
+  totalTravesseiros = 0;
+  atualizarLabelTravesseiro();
   localStorage.removeItem(STORAGE_KEY);
   cancelarEspecial();
-  atualizarQtdTravesseiro();
   setStatus("Formulário limpo");
 }
 
